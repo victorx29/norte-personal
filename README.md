@@ -41,4 +41,3 @@ Sube únicamente estos archivos a un repositorio personal. No subas exportacione
 
 `index.html`, `style.css`, `app.js` (interfaz), `model.js` (reglas y lectura del maestro), `sheets.js` (OAuth/Picker y Google Sheets), `store.js` (registro local), `sw.js` (modo offline), `manifest.webmanifest` e iconos PWA.
 
-
