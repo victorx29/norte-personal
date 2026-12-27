@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {caracasDate,parseRatePayload,rateStatus,chooseRates,mergeRateSnapshot,fetchRates,ENDPOINT} from '../rates.js';
+import {caracasDate,parseRatePayload,rateStatus,chooseRates,fetchRates,ENDPOINT} from '../rates.js';
 const now=Date.parse('2027-01-05T15:00:00Z');
 const payload={bcv:100,binance:110,bcv_ts:new Date(now).toISOString(),binance_ts:new Date(now).toISOString(),bcv_fecha_valor:'2027-01-05',fuentes:{bcv:'vivo',binance:'vivo'}};
 test('valid dated automatic rates',()=>{const r=parseRatePayload(payload,now);assert.equal(chooseRates(r,null,now).bcv,100);assert.equal(chooseRates(r,null,now).market,110);assert.equal(caracasDate(Date.parse('2027-01-06T02:00Z')),'2027-01-05')});
 test('invalid values rejected',()=>{assert.throws(()=>parseRatePayload({...payload,binance:0},now));assert.throws(()=>parseRatePayload({...payload,bcv_ts:'bad'},now))});
-test('future BCV not used; previous validated publication retained',()=>{const a=parseRatePayload(payload,now),b=parseRatePayload({...payload,bcv:101,bcv_fecha_valor:'2027-01-06'},now);assert.equal(chooseRates(b,null,now).bcv,null);const merged=mergeRateSnapshot(a,b,now);assert.equal(chooseRates(merged,null,now).bcv,100);assert.equal(chooseRates(merged,null,now+86400000).bcv,101)});
+test('latest published future BCV is used and its official date preserved',()=>{const b=parseRatePayload({...payload,bcv:101,bcv_fecha_valor:'2027-01-06'},now),a=chooseRates(b,null,now);assert.equal(a.bcv,101);assert.equal(a.bcvDate,'2027-01-06');assert.equal(rateStatus(b,now).upcoming,true);assert.equal(rateStatus(b,now).bcvUsable,true);assert.equal(chooseRates(b,null,now+86400000).bcv,101);assert.equal(chooseRates(b,null,now+3*86400000).bcv,null)});
 test('stale rates are not suggested, manual same-day works',()=>{const r=parseRatePayload(payload,now),later=now+7*3600000;assert.equal(rateStatus(r,later).marketUsable,false);assert.equal(chooseRates(r,{date:'2027-01-05',market:112},later).market,112);assert.equal(chooseRates(r,null,now+3*86400000).bcv,null)});
 test('fetch omits credentials and validates failure',async()=>{const r=await fetchRates(async(url,opts)=>{assert.equal(url,ENDPOINT);assert.equal(opts.credentials,'omit');assert.equal(opts.referrerPolicy,'no-referrer');return {ok:true,json:async()=>payload}},now);assert.equal(r.market,110);await assert.rejects(fetchRates(async()=>({ok:false,status:503}),now))});

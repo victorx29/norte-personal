@@ -13,21 +13,15 @@ export function parseRatePayload(raw,now=Date.now()){
  if(!official||!market||!bcvAt||!marketAt||!effective)throw Error('La fuente no publicó ambas referencias con fecha válida');
  return {bcv:official,market,bcvAt,marketAt,effective,fetchedAt:new Date(now).toISOString(),bcvSource:String(raw.fuentes?.bcv||'No informado'),marketSource:String(raw.fuentes?.binance||'No informado')};
 }
-// A BCV date in the future is a published upcoming reference, not today's rate.
+// Use the latest published BCV quote for budgeting, even before its official effective date.
 export function rateStatus(snapshot,now=Date.now()){
  if(!snapshot)return {bcvUsable:false,marketUsable:false,upcoming:false};
  const upcoming=snapshot.effective>caracasDate(now);
- return {upcoming,bcvUsable:!upcoming&&now-Date.parse(snapshot.bcvAt)<=2*DAY,marketUsable:now-Date.parse(snapshot.marketAt)<=6*HOUR};
-}
-export function mergeRateSnapshot(previous,fresh,now=Date.now()){
- const today=caracasDate(now),candidates=[previous?.prior,previous,fresh].filter(x=>x&&x.effective<=today&&positive(x.bcv)&&stamp(x.bcvAt,now));
- candidates.sort((a,b)=>b.effective.localeCompare(a.effective)||Date.parse(b.bcvAt)-Date.parse(a.bcvAt));
- const p=candidates[0];return {...fresh,prior:p?{bcv:p.bcv,bcvAt:p.bcvAt,effective:p.effective}:null};
+ return {upcoming,bcvUsable:now-Date.parse(snapshot.bcvAt)<=2*DAY,marketUsable:now-Date.parse(snapshot.marketAt)<=6*HOUR};
 }
 export function chooseRates(snapshot,manual,now=Date.now()){
  const status=rateStatus(snapshot,now),manualToday=manual?.date===caracasDate(now);
- const prior=status.upcoming&&snapshot.prior&&snapshot.prior.effective<=caracasDate(now)&&now-Date.parse(snapshot.prior.bcvAt)<=2*DAY?snapshot.prior:null;
- const current=status.bcvUsable?snapshot:prior;
+ const current=status.bcvUsable?snapshot:null;
  return {bcv:current?current.bcv:manualToday?positive(manual.bcv):null,market:status.marketUsable?snapshot.market:manualToday?positive(manual.market):null,
  bcvDate:current?.effective||(manualToday&&positive(manual.bcv)?manual.date:null),bcvOrigin:current?'Automática · BCV (Tu Repo)':manualToday&&positive(manual.bcv)?'Manual · BCV':null,
  marketOrigin:status.marketUsable?'Automática · Binance P2P (Tu Repo)':manualToday&&positive(manual.market)?'Manual · USDT':null};
