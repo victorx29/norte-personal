@@ -49,3 +49,7 @@ Sube únicamente estos archivos a un repositorio personal. No subas exportacione
 
 `index.html`, `style.css`, `app.js` (interfaz), `model.js` (reglas y lectura del maestro), `sheets.js` (OAuth/Picker y Google Sheets), `store.js` (registro local), `sw.js` (modo offline), `manifest.webmanifest` e iconos PWA.
 
+
+## Referencias cambiarias automáticas (v1.3)
+
+Consulta https://turepo.com/api/tasas sin credenciales ni datos financieros de la aplicación. Se consulta al abrir, al regresar tras una hora y cada hora mientras está visible; reintentos cada cinco minutos si falla. La fuente independiente publica BCV y Binance P2P; se conserva la última consulta, no se usa una publicación BCV futura y se descartan referencias antiguas para la autocompletación. Si no hay una referencia válida, se solicita confirmación manual. Los movimientos guardados conservan su tasa aplicada. No hay actualización en segundo plano con la aplicación cerrada; no hay garantía de disponibilidad ni de precio ejecutado.

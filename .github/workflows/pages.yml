@@ -25,6 +25,7 @@ jobs:
           node --check model.js
           node --check sheets.js
           node --check store.js
+          node --check rates.js
           node --check sw.js
           npm test
           node scripts/build.mjs

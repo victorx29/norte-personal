@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=resolve(root,'dist');
-const files=['index.html','style.css','app.js','model.js','sheets.js','store.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const files=['index.html','style.css','app.js','model.js','sheets.js','store.js','rates.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 const hash=createHash('sha256');
 for (const name of files) hash.update(await readFile(resolve(root,name)));
 const version=hash.digest('hex').slice(0,12);
