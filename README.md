@@ -1,5 +1,13 @@
 # NORTE · Gestión de costo de vida — v1
 
+## Versión 1.2: calendario y multimoneda
+
+- El calendario distingue entradas, pagos, asignaciones internas y recordatorios con códigos de color. Selecciona un día y filtra por pendientes o realizados.
+- Confirmar un ingreso o pago puede generar un movimiento reconciliado en el historial; desmarca esa opción si ya registraste la operación. Las asignaciones internas no se cuentan como gastos.
+- El presupuesto se mantiene en USD equivalente. Conserva la moneda original (USD, VES o USDT), importe y tasa aplicada a cada registro. Los importes USDT se valoran nominalmente 1:1 para el presupuesto; no se presumen dólares bancarios.
+- Las tasas de referencia BCV y USDT se guardan en Google Sheets como eventos y se consultan manualmente. No son cotizaciones automáticas. La venta de USDT registra bolívares netos, tasa efectiva y diferencial de valoración a BCV sin sumarlo como ingreso nuevo.
+- Los nuevos registros quedan en App Registro; las fórmulas del maestro mantienen su presupuesto nominal y no se reescriben automáticamente.
+
 PWA privada, orientada a iPhone, sin servidor propio ni API de IA. El código no incluye información financiera del propietario, identificadores de su hoja, claves, contraseñas ni tokens. La información se obtiene de Google Sheets tras autorizarla.
 
 ## Ejecutar en un equipo de desarrollo
